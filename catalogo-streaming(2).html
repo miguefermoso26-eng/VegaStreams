@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de streaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noche:#141221;
+    --noche-2:#1D1A2E;
+    --noche-3:#272338;
+    --linea:#3A3450;
+    --claro:#EDECF2;
+    --tenue:#A29CB8;
+    --foco:#FFB020;
+    --oro:#F5D264;
+    --menta:#3ED6A5;
+    --alerta:#FF7A6B;
+    --radio:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--noche);
+    color:var(--claro);
+    font-family:'Karla',system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;margin:0}
+  .mono{font-family:'Space Mono',monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 80px}
+
+  /* ---------- Marquesina ---------- */
+  .marquesina{
+    border-bottom:1px solid var(--linea);
+    background:linear-gradient(180deg,#1B1830,#141221);
+    padding:22px 0 0;
+  }
+  .marq-top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;max-width:1080px;margin:0 auto;padding:0 18px}
+  .marq-top h1{font-size:clamp(30px,6vw,52px);line-height:.95}
+  .marq-top h1 em{font-style:normal;color:var(--foco)}
+  .sub{color:var(--tenue);font-size:14px;margin-top:6px;max-width:46ch}
+  .cinta{
+    margin-top:20px;overflow:hidden;border-top:1px solid var(--linea);
+    background:repeating-linear-gradient(90deg,#1A1729 0 22px,#181528 22px 44px);
+  }
+  .cinta-track{display:flex;gap:34px;padding:9px 0;white-space:nowrap;animation:corre 26s linear infinite}
+  .cinta span{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+  .cinta span b{color:var(--foco);font-weight:700}
+  @keyframes corre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.cinta-track{animation:none}}
+
+  /* ---------- Pestañas ---------- */
+  .tabs{display:flex;gap:8px;margin:22px 0 26px;flex-wrap:wrap}
+  .tab{
+    background:transparent;border:1px solid var(--linea);color:var(--tenue);
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    padding:10px 16px;border-radius:999px;cursor:pointer;transition:.15s;
+  }
+  .tab:hover{color:var(--claro);border-color:var(--tenue)}
+  .tab[aria-selected="true"]{background:var(--foco);border-color:var(--foco);color:#191528;font-weight:700}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+  /* ---------- Resumen ---------- */
+  .resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+  .caja{background:var(--noche-2);border:1px solid var(--linea);border-radius:var(--radio);padding:14px 16px}
+  .caja .etiqueta{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+  .caja .dato{font-family:'Anton',sans-serif;font-size:28px;margin-top:4px}
+  .caja .dato.verde{color:var(--menta)}
+
+  /* ---------- Formulario ---------- */
+  .panel{background:var(--noche-2);border:1px solid var(--linea);border-radius:var(--radio);padding:18px;margin-bottom:24px}
+  .panel h2{font-size:18px;margin-bottom:4px}
+  .panel .pista{color:var(--tenue);font-size:13px;margin:0 0 16px}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  label{display:block;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin-bottom:5px}
+  input,select,textarea{
+    width:100%;background:var(--noche-3);border:1px solid var(--linea);color:var(--claro);
+    border-radius:10px;padding:10px 12px;font-family:'Karla',sans-serif;font-size:15px;
+  }
+  input[type=color]{padding:4px;height:42px}
+  textarea{resize:vertical;min-height:44px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{
+    border:none;border-radius:10px;padding:11px 18px;cursor:pointer;
+    font-family:'Karla',sans-serif;font-weight:700;font-size:15px;transition:.15s;
+  }
+  .btn-principal{background:var(--foco);color:#191528}
+  .btn-principal:hover{filter:brightness(1.08)}
+  .btn-fantasma{background:transparent;border:1px solid var(--linea);color:var(--claro)}
+  .btn-fantasma:hover{border-color:var(--tenue)}
+  .btn-chico{padding:7px 12px;font-size:13px}
+
+  /* ---------- Zona de imagen ---------- */
+  .imagen-zona{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--noche-3);border:1px dashed var(--linea);border-radius:12px;padding:12px}
+  .previa{width:96px;height:96px;border-radius:10px;background:#332C4A;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+  .previa img{width:100%;height:100%;object-fit:cover}
+  .previa span{font-family:'Anton',sans-serif;font-size:30px;color:var(--tenue)}
+  .imagen-zona .texto{flex:1;min-width:190px}
+  .imagen-zona .texto p{margin:0 0 8px;font-size:13px;color:var(--tenue)}
+
+  /* ---------- Interruptor premium ---------- */
+  .switch{display:flex;align-items:center;gap:10px;background:var(--noche-3);border:1px solid var(--linea);border-radius:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .switch input{width:auto;accent-color:var(--oro);margin:0;flex:none}
+  .switch .txt{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--claro)}
+
+  /* ---------- Viñeta premium ---------- */
+  .vineta{
+    display:inline-flex;align-items:center;gap:5px;
+    background:linear-gradient(135deg,var(--oro),var(--foco));
+    color:#231A05;font-family:'Space Mono',monospace;font-weight:700;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    padding:4px 10px 4px 8px;border-radius:3px 3px 3px 0;
+    box-shadow:0 2px 10px rgba(245,210,100,.28);
+  }
+  .vineta::before{content:"★";font-size:11px}
+  .carta .vineta{position:absolute;top:12px;left:14px;z-index:2}
+
+  /* ---------- Lista del panel ---------- */
+  .fila{
+    display:grid;grid-template-columns:6px 56px 1fr auto;gap:14px;align-items:center;
+    background:var(--noche-2);border:1px solid var(--linea);border-radius:var(--radio);
+    padding:14px 16px 14px 0;margin-bottom:10px;overflow:hidden;
+  }
+  .fila.es-premium{border-color:rgba(245,210,100,.45)}
+  .lomo{width:6px;height:100%;min-height:64px}
+  .mini{width:56px;height:56px;border-radius:9px;object-fit:cover;background:#332C4A}
+  .mini-vacio{width:56px;height:56px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:22px;color:#0F0D18}
+  .fila .titulo{font-family:'Anton',sans-serif;font-size:19px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .fila .detalle{color:var(--tenue);font-size:13px}
+  .cifras{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .cifra{text-align:right}
+  .cifra .etiqueta{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue)}
+  .cifra .valor{font-family:'Space Mono',monospace;font-size:16px;font-weight:700}
+  .valor.verde{color:var(--menta)}
+  .valor.rojo{color:var(--alerta)}
+  .apagado{opacity:.45}
+  .pill{display:inline-block;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--linea);border-radius:999px;padding:2px 8px;color:var(--tenue)}
+
+  /* ---------- Catálogo cliente ---------- */
+  .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .carta{
+    background:var(--noche-2);border:1px solid var(--linea);border-radius:var(--radio);
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+  }
+  .carta.es-premium{border-color:rgba(245,210,100,.5);box-shadow:0 0 0 1px rgba(245,210,100,.14),0 10px 30px rgba(0,0,0,.35)}
+  .carta .portada{position:relative;height:150px;background:#332C4A;flex:none}
+  .carta .portada img{width:100%;height:100%;object-fit:cover;display:block}
+  .carta .portada .inicial{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:56px;color:rgba(0,0,0,.35)}
+  .carta .portada::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(180deg,transparent,var(--noche-2))}
+  .carta .cuerpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .carta .barra{position:absolute;top:0;left:0;bottom:0;width:6px;background:var(--c,#666);z-index:3}
+  .carta .plat{font-family:'Anton',sans-serif;font-size:22px;line-height:1.05}
+  .carta .plan{color:var(--tenue);font-size:14px}
+  .carta .precio{font-family:'Anton',sans-serif;font-size:34px;color:var(--foco);margin-top:auto}
+  .carta.es-premium .precio{color:var(--oro)}
+  .carta .precio small{font-family:'Karla',sans-serif;font-size:13px;color:var(--tenue);font-weight:400;display:block;text-transform:none}
+  .carta .nota{font-size:13px;color:var(--tenue);border-top:1px solid var(--linea);padding-top:9px}
+  .carta a.pedir{
+    display:block;text-align:center;text-decoration:none;background:var(--foco);color:#191528;
+    font-weight:700;border-radius:10px;padding:10px;font-size:14px;
+  }
+  .carta.es-premium a.pedir{background:linear-gradient(135deg,var(--oro),var(--foco))}
+  .vacio{border:1px dashed var(--linea);border-radius:var(--radio);padding:36px;text-align:center;color:var(--tenue)}
+  .vacio b{display:block;color:var(--claro);font-family:'Anton',sans-serif;font-size:20px;margin-bottom:6px;text-transform:uppercase}
+
+  .aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(160%);background:var(--menta);color:#10261F;font-weight:700;padding:11px 20px;border-radius:999px;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+  .aviso.ver{transform:translateX(-50%) translateY(0)}
+  .oculto{display:none!important}
+  @media(max-width:640px){
+    .fila{grid-template-columns:6px 56px 1fr;padding-right:14px}
+    .cifras{grid-column:1/-1;justify-content:flex-start;padding-left:14px}
+  }
+</style>
+</head>
+<body>
+
+<header class="marquesina">
+  <div class="marq-top">
+    <div>
+      <h1 id="rotulo">Catálogo <em>de streaming</em></h1>
+      <p class="sub">Captura tus planes una vez: la vista de cliente se arma sola y tú ves cuánto ganas en cada venta.</p>
+    </div>
+  </div>
+  <div class="cinta"><div class="cinta-track" id="cinta"></div></div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-catalogo" role="tab" aria-selected="true">Catálogo</button>
+    <button class="tab" id="tab-panel" role="tab" aria-selected="false">Mis precios</button>
+    <button class="tab" id="tab-ajustes" role="tab" aria-selected="false">Ajustes</button>
+  </div>
+
+  <!-- ===== VISTA CLIENTE ===== -->
+  <section id="vista-catalogo">
+    <div class="acciones" style="margin:0 0 18px">
+      <button class="btn btn-fantasma btn-chico" id="copiar-lista">Copiar lista para WhatsApp</button>
+      <button class="btn btn-fantasma btn-chico" onclick="window.print()">Imprimir</button>
+    </div>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+
+  <!-- ===== PANEL ===== -->
+  <section id="vista-panel" class="oculto">
+    <div class="resumen" id="resumen"></div>
+
+    <div class="panel">
+      <h2 id="titulo-form">Agregar un plan</h2>
+      <p class="pista">El costo es lo que tú pagas. El precio es lo que cobras. La ganancia se calcula sola.</p>
+      <div class="campos">
+        <div>
+          <label for="f-plataforma">Plataforma</label>
+          <input id="f-plataforma" placeholder="Netflix, Disney+, Spotify…">
+        </div>
+        <div>
+          <label for="f-plan">Plan</label>
+          <input id="f-plan" placeholder="1 pantalla, Premium, Dúo…">
+        </div>
+        <div>
+          <label for="f-duracion">Duración</label>
+          <select id="f-duracion">
+            <option>1 mes</option><option>2 meses</option><option>3 meses</option>
+            <option>6 meses</option><option>1 año</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-costo">Costo (MXN)</label>
+          <input id="f-costo" type="number" min="0" step="1" placeholder="0">
+        </div>
+        <div>
+          <label for="f-precio">Precio de venta (MXN)</label>
+          <input id="f-precio" type="number" min="0" step="1" placeholder="0">
+        </div>
+        <div>
+          <label for="f-color">Color de la tarjeta</label>
+          <input id="f-color" type="color" value="#E50914">
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label>Imagen del plan</label>
+          <div class="imagen-zona">
+            <div class="previa" id="previa"><span>+</span></div>
+            <div class="texto">
+              <p>Escribe el nombre de la plataforma y su logo se busca solo (Netflix, Disney+, HBO Max, Prime Video, Star+, Paramount+, Apple TV+, Vix+, Crunchyroll, Spotify, Chat GPT). Si prefieres otra imagen, sube una foto o pega tu propia dirección de internet.</p>
+              <div class="acciones" style="margin:0">
+                <button class="btn btn-fantasma btn-chico" id="subir-btn">Subir imagen</button>
+                <button class="btn btn-fantasma btn-chico oculto" id="quitar-img">Quitar imagen</button>
+              </div>
+              <input type="file" id="subir" accept="image/*" class="oculto">
+              <input id="f-url" placeholder="https://… (opcional)" style="margin-top:10px">
+            </div>
+          </div>
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label for="f-nota">Nota para el cliente (opcional)</label>
+          <textarea id="f-nota" placeholder="Perfil propio, garantía 30 días, entrega inmediata…"></textarea>
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label class="switch" for="f-premium">
+            <input type="checkbox" id="f-premium">
+            <span class="txt">Marcar como premium</span>
+            <span class="vineta">Premium</span>
+          </label>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-principal" id="guardar">Guardar plan</button>
+        <button class="btn btn-fantasma oculto" id="cancelar">Cancelar edición</button>
+      </div>
+    </div>
+
+    <div id="lista"></div>
+
+    <div class="acciones" style="margin-top:22px">
+      <button class="btn btn-fantasma btn-chico" id="exportar">Descargar respaldo</button>
+      <button class="btn btn-fantasma btn-chico" id="importar-btn">Restaurar respaldo</button>
+      <input type="file" id="importar" accept="application/json" class="oculto">
+    </div>
+  </section>
+
+  <!-- ===== AJUSTES ===== -->
+  <section id="vista-ajustes" class="oculto">
+    <div class="panel">
+      <h2>Datos del negocio</h2>
+      <p class="pista">Esto aparece en el rótulo y en el botón de pedido de cada tarjeta.</p>
+      <div class="campos">
+        <div>
+          <label for="a-nombre">Nombre del negocio</label>
+          <input id="a-nombre" placeholder="Streaming Ecatepec">
+        </div>
+        <div>
+          <label for="a-whats">WhatsApp (10 dígitos)</label>
+          <input id="a-whats" inputmode="numeric" placeholder="5512345678">
+        </div>
+        <div style="grid-column:1/-1">
+          <label for="a-lema">Frase debajo del título</label>
+          <input id="a-lema" placeholder="Cuentas con garantía y entrega el mismo día">
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-principal" id="guardar-ajustes">Guardar cambios</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="aviso" id="aviso"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCOZXU9ffVSRgpqhcLzYFDonKcXJfC1m54",
+  authDomain: "catalogovegastream.firebaseapp.com",
+  projectId: "catalogovegastream",
+  storageBucket: "catalogovegastream.firebasestorage.app",
+  messagingSenderId: "553933736950",
+  appId: "1:553933736950:web:b027d1c7347b571e7c15d7",
+  measurementId: "G-BZ6GPNQM7M"
+};
+const appFirebase = initializeApp(firebaseConfig);
+const db = getFirestore(appFirebase);
+const refDatos = doc(db, "catalogo-streaming", "datos");
+
+const $ = s => document.querySelector(s);
+
+let datos = {
+  negocio: { nombre:'Streaming', whats:'', lema:'Cuentas con garantía y entrega el mismo día' },
+  items: [
+    {id:1, plataforma:'Netflix',  plan:'1 pantalla',  duracion:'1 mes', costo:60,  precio:99,  color:'#E50914', nota:'Perfil propio con PIN', imagen:'', premium:false, activo:true},
+    {id:2, plataforma:'Netflix',  plan:'4 pantallas 4K', duracion:'1 mes', costo:170, precio:249, color:'#E50914', nota:'Cuenta completa, tú administras los perfiles', imagen:'', premium:true, activo:true},
+    {id:3, plataforma:'Disney+',  plan:'Estándar',    duracion:'1 mes', costo:55,  precio:89,  color:'#0B63E5', nota:'', imagen:'', premium:false, activo:true},
+    {id:4, plataforma:'HBO Max',  plan:'1 pantalla',  duracion:'1 mes', costo:50,  precio:85,  color:'#8A2BE2', nota:'', imagen:'', premium:false, activo:true},
+    {id:5, plataforma:'Spotify',  plan:'Individual',  duracion:'3 meses', costo:120, precio:189, color:'#1DB954', nota:'Se activa en tu propia cuenta', imagen:'', premium:false, activo:true}
+  ]
+};
+let editando = null;
+let imagenActual = '';
+let imagenAuto = false; // true si la imagen actual vino de la búsqueda automática por nombre
+
+/* ---------- Logos automáticos ---------- */
+const MAPA_LOGOS = {
+  netflix:'netflix.com',
+  disneyplus:'disneyplus.com', disney:'disneyplus.com',
+  hbomax:'max.com', hbo:'max.com', max:'max.com',
+  primevideo:'primevideo.com', amazonprime:'primevideo.com', prime:'primevideo.com',
+  starplus:'starplus.com', star:'starplus.com',
+  paramountplus:'paramountplus.com', paramount:'paramountplus.com',
+  appletv:'tv.apple.com', appletvplus:'tv.apple.com',
+  vixplus:'vix.com', vix:'vix.com',
+  crunchyroll:'crunchyroll.com',
+  spotify:'spotify.com',
+  chatgpt:'openai.com', openai:'openai.com'
+};
+function normaliza(t){
+  return String(t||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]/g,'');
+}
+function logoAuto(plataforma){
+  const dominio = MAPA_LOGOS[normaliza(plataforma)];
+  return dominio ? 'https://logo.clearbit.com/'+dominio+'?size=200' : '';
+}
+
+const dinero = n => '$' + Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0});
+const escapa = t => String(t||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function aviso(txt){
+  const a = $('#aviso'); a.textContent = txt; a.classList.add('ver');
+  clearTimeout(a._t); a._t = setTimeout(()=>a.classList.remove('ver'), 2600);
+}
+
+/* ---------- Guardado (Firestore compartido) ---------- */
+async function iniciar(){
+  try{
+    const snap = await getDoc(refDatos);
+    if(snap.exists()) datos = snap.data();
+    else await setDoc(refDatos, datos);
+  }catch(e){ aviso('No se pudo conectar con la base de datos'); }
+  datos.items = (datos.items||[]).map(i => ({imagen:'', premium:false, ...i}));
+  pintar();
+
+  onSnapshot(refDatos, snap => {
+    if(!snap.exists()) return;
+    datos = snap.data();
+    datos.items = (datos.items||[]).map(i => ({imagen:'', premium:false, ...i}));
+    pintar();
+  });
+}
+async function guardar(){
+  pintar();
+  try{ await setDoc(refDatos, datos); }
+  catch(e){ aviso('No se pudo guardar. Revisa tu conexión a internet.'); }
+}
+
+/* ---------- Imágenes ---------- */
+function comprime(file){
+  return new Promise((ok,mal)=>{
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 640;
+        const escala = Math.min(1, max/Math.max(img.width,img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*escala);
+        c.height = Math.round(img.height*escala);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        ok(c.toDataURL('image/jpeg',0.72));
+      };
+      img.onerror = mal;
+      img.src = fr.result;
+    };
+    fr.onerror = mal;
+    fr.readAsDataURL(file);
+  });
+}
+
+function pintaPrevia(){
+  const p = $('#previa');
+  const letra = ($('#f-plataforma').value.trim()[0] || '+').toUpperCase();
+  p.innerHTML = imagenActual ? '<img alt="" src="'+escapa(imagenActual)+'">' : '<span>'+escapa(letra)+'</span>';
+  $('#quitar-img').classList.toggle('oculto', !imagenActual);
+}
+
+$('#subir-btn').onclick = () => $('#subir').click();
+$('#subir').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{ imagenActual = await comprime(f); imagenAuto=false; $('#f-url').value=''; pintaPrevia(); aviso('Imagen lista'); }
+  catch(err){ aviso('No se pudo leer esa imagen'); }
+  e.target.value = '';
+};
+$('#quitar-img').onclick = () => { imagenActual=''; imagenAuto=false; $('#f-url').value=''; pintaPrevia(); };
+$('#f-url').oninput = e => { imagenActual = e.target.value.trim(); imagenAuto=false; pintaPrevia(); };
+$('#f-plataforma').oninput = () => {
+  if(!imagenActual || imagenAuto){
+    const auto = logoAuto($('#f-plataforma').value.trim());
+    imagenActual = auto;
+    imagenAuto = !!auto;
+    $('#f-url').value = auto;
+  }
+  pintaPrevia();
+};
+
+/* ---------- Pintado ---------- */
+function pintar(){ rotulo(); cinta(); resumen(); lista(); rejilla(); ajustes(); }
+
+function rotulo(){
+  const n = datos.negocio.nombre || 'Catálogo';
+  $('#rotulo').innerHTML = escapa(n) + ' <em>streaming</em>';
+  $('.sub').textContent = datos.negocio.lema || '';
+  document.title = n + ' · Catálogo de streaming';
+}
+
+function cinta(){
+  const activos = datos.items.filter(i=>i.activo);
+  const trozo = activos.length
+    ? activos.map(i=>'<span>'+escapa(i.plataforma)+(i.premium?' ★':'')+' <b>'+dinero(i.precio)+'</b></span>').join('')
+    : '<span>Agrega tu primer plan en “Mis precios”</span>';
+  $('#cinta').innerHTML = trozo + trozo;
+}
+
+function resumen(){
+  const act = datos.items.filter(i=>i.activo);
+  const gan = act.reduce((s,i)=>s+(i.precio-i.costo),0);
+  const prom = act.length ? gan/act.length : 0;
+  const suma = act.reduce((s,i)=>s+Number(i.precio||0),0);
+  const margen = suma ? (gan/suma)*100 : 0;
+  const prem = act.filter(i=>i.premium).length;
+  $('#resumen').innerHTML =
+    '<div class="caja"><div class="etiqueta">Planes a la venta</div><div class="dato">'+act.length+'</div></div>'+
+    '<div class="caja"><div class="etiqueta">Planes premium</div><div class="dato" style="color:var(--oro)">'+prem+'</div></div>'+
+    '<div class="caja"><div class="etiqueta">Ganancia promedio</div><div class="dato verde">'+dinero(prom)+'</div></div>'+
+    '<div class="caja"><div class="etiqueta">Margen promedio</div><div class="dato verde">'+margen.toFixed(0)+'%</div></div>'+
+    '<div class="caja"><div class="etiqueta">Si vendes uno de cada uno</div><div class="dato verde">'+dinero(gan)+'</div></div>';
+}
+
+function miniatura(i){
+  return i.imagen
+    ? '<img class="mini" alt="" src="'+escapa(i.imagen)+'">'
+    : '<div class="mini-vacio" style="background:'+escapa(i.color)+'">'+escapa((i.plataforma[0]||'?').toUpperCase())+'</div>';
+}
+
+function lista(){
+  if(!datos.items.length){
+    $('#lista').innerHTML = '<div class="vacio"><b>Todavía no hay planes</b>Llena el formulario de arriba y aparecerán aquí y en el catálogo.</div>';
+    return;
+  }
+  $('#lista').innerHTML = datos.items.map(i=>{
+    const g = i.precio - i.costo;
+    const m = i.precio ? (g/i.precio*100) : 0;
+    const cls = g>0 ? 'verde' : (g<0 ? 'rojo' : '');
+    return '<div class="fila '+(i.activo?'':'apagado')+' '+(i.premium?'es-premium':'')+'">'+
+      '<div class="lomo" style="background:'+escapa(i.color)+'"></div>'+
+      miniatura(i)+
+      '<div>'+
+        '<div class="titulo">'+escapa(i.plataforma)+
+          (i.premium?'<span class="vineta">Premium</span>':'')+
+          (i.activo?'':'<span class="pill">Oculto</span>')+
+        '</div>'+
+        '<div class="detalle">'+escapa(i.plan)+' · '+escapa(i.duracion)+(i.nota?' · '+escapa(i.nota):'')+'</div>'+
+      '</div>'+
+      '<div class="cifras">'+
+        '<div class="cifra"><div class="etiqueta">Costo</div><div class="valor mono">'+dinero(i.costo)+'</div></div>'+
+        '<div class="cifra"><div class="etiqueta">Precio</div><div class="valor mono">'+dinero(i.precio)+'</div></div>'+
+        '<div class="cifra"><div class="etiqueta">Ganas</div><div class="valor mono '+cls+'">'+dinero(g)+' · '+m.toFixed(0)+'%</div></div>'+
+        '<div class="cifra" style="display:flex;gap:6px">'+
+          '<button class="btn btn-fantasma btn-chico" data-editar="'+i.id+'">Editar</button>'+
+          '<button class="btn btn-fantasma btn-chico" data-ver="'+i.id+'">'+(i.activo?'Ocultar':'Mostrar')+'</button>'+
+          '<button class="btn btn-fantasma btn-chico" data-borrar="'+i.id+'">Borrar</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function enlaceWhats(i){
+  const tel = (datos.negocio.whats||'').replace(/\D/g,'');
+  const msg = encodeURIComponent('Hola, me interesa '+i.plataforma+' '+i.plan+' por '+i.duracion+' en '+dinero(i.precio)+'.');
+  return tel ? 'https://wa.me/52'+tel+'?text='+msg : '';
+}
+
+function rejilla(){
+  const act = datos.items.filter(i=>i.activo)
+    .slice().sort((a,b)=> (b.premium?1:0)-(a.premium?1:0));
+  if(!act.length){
+    $('#rejilla').innerHTML = '<div class="vacio" style="grid-column:1/-1"><b>El catálogo está vacío</b>Ve a “Mis precios” y agrega tu primer plan.</div>';
+    return;
+  }
+  $('#rejilla').innerHTML = act.map(i=>{
+    const url = enlaceWhats(i);
+    const portada = i.imagen
+      ? '<img alt="'+escapa(i.plataforma)+'" src="'+escapa(i.imagen)+'">'
+      : '<div class="inicial" style="background:'+escapa(i.color)+'">'+escapa((i.plataforma[0]||'?').toUpperCase())+'</div>';
+    return '<article class="carta '+(i.premium?'es-premium':'')+'" style="--c:'+escapa(i.color)+'">'+
+      '<div class="barra"></div>'+
+      '<div class="portada">'+portada+'</div>'+
+      (i.premium?'<span class="vineta">Premium</span>':'')+
+      '<div class="cuerpo">'+
+        '<div class="plat">'+escapa(i.plataforma)+'</div>'+
+        '<div class="plan">'+escapa(i.plan)+' · '+escapa(i.duracion)+'</div>'+
+        '<div class="precio">'+dinero(i.precio)+'<small>por '+escapa(i.duracion)+'</small></div>'+
+        (i.nota?'<div class="nota">'+escapa(i.nota)+'</div>':'')+
+        (url?'<a class="pedir" href="'+url+'" target="_blank" rel="noopener">Pedir por WhatsApp</a>'
+            :'<div class="nota">Agrega tu WhatsApp en Ajustes para recibir pedidos.</div>')+
+      '</div>'+
+    '</article>';
+  }).join('');
+}
+
+function ajustes(){
+  $('#a-nombre').value = datos.negocio.nombre || '';
+  $('#a-whats').value  = datos.negocio.whats || '';
+  $('#a-lema').value   = datos.negocio.lema || '';
+}
+
+/* ---------- Formulario ---------- */
+function limpiar(){
+  editando = null; imagenActual = ''; imagenAuto = false;
+  ['#f-plataforma','#f-plan','#f-costo','#f-precio','#f-nota','#f-url'].forEach(s=>$(s).value='');
+  $('#f-duracion').value = '1 mes';
+  $('#f-color').value = '#E50914';
+  $('#f-premium').checked = false;
+  $('#titulo-form').textContent = 'Agregar un plan';
+  $('#guardar').textContent = 'Guardar plan';
+  $('#cancelar').classList.add('oculto');
+  pintaPrevia();
+}
+
+$('#guardar').onclick = () => {
+  const plataforma = $('#f-plataforma').value.trim();
+  if(!plataforma){ aviso('Escribe el nombre de la plataforma'); $('#f-plataforma').focus(); return; }
+  const item = {
+    id: editando ?? Date.now(),
+    plataforma,
+    plan: $('#f-plan').value.trim() || 'Estándar',
+    duracion: $('#f-duracion').value,
+    costo: Number($('#f-costo').value||0),
+    precio: Number($('#f-precio').value||0),
+    color: $('#f-color').value,
+    nota: $('#f-nota').value.trim(),
+    imagen: imagenActual,
+    premium: $('#f-premium').checked,
+    activo: editando ? datos.items.find(x=>x.id===editando).activo : true
+  };
+  if(editando){ datos.items = datos.items.map(x=>x.id===editando?item:x); aviso('Plan actualizado'); }
+  else { datos.items.push(item); aviso('Plan agregado'); }
+  limpiar(); guardar();
+};
+
+$('#cancelar').onclick = limpiar;
+
+$('#lista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const id = Number(b.dataset.editar || b.dataset.borrar || b.dataset.ver);
+  const it = datos.items.find(x=>x.id===id); if(!it) return;
+
+  if(b.dataset.editar){
+    editando = id;
+    $('#f-plataforma').value=it.plataforma; $('#f-plan').value=it.plan;
+    $('#f-duracion').value=it.duracion; $('#f-costo').value=it.costo;
+    $('#f-precio').value=it.precio; $('#f-color').value=it.color; $('#f-nota').value=it.nota;
+    $('#f-premium').checked = !!it.premium;
+    imagenActual = it.imagen || '';
+    imagenAuto = false;
+    $('#f-url').value = (imagenActual.startsWith('data:') ? '' : imagenActual);
+    pintaPrevia();
+    $('#titulo-form').textContent = 'Editar ' + it.plataforma;
+    $('#guardar').textContent = 'Guardar cambios';
+    $('#cancelar').classList.remove('oculto');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(b.dataset.ver){ it.activo = !it.activo; guardar(); }
+  if(b.dataset.borrar){
+    if(confirm('¿Borrar '+it.plataforma+' '+it.plan+'? No se puede deshacer.')){
+      datos.items = datos.items.filter(x=>x.id!==id); guardar(); aviso('Plan borrado');
+    }
+  }
+});
+
+$('#guardar-ajustes').onclick = () => {
+  datos.negocio = {
+    nombre: $('#a-nombre').value.trim(),
+    whats:  $('#a-whats').value.replace(/\D/g,''),
+    lema:   $('#a-lema').value.trim()
+  };
+  guardar(); aviso('Datos guardados');
+};
+
+/* ---------- Compartir ---------- */
+$('#copiar-lista').onclick = async () => {
+  const act = datos.items.filter(i=>i.activo).slice().sort((a,b)=>(b.premium?1:0)-(a.premium?1:0));
+  if(!act.length){ aviso('No hay planes que compartir'); return; }
+  const txt = '*'+(datos.negocio.nombre||'Catálogo')+'* — lista de precios\n\n' +
+    act.map(i=>'• '+(i.premium?'★ ':'')+i.plataforma+' '+i.plan+' ('+i.duracion+') — '+dinero(i.precio)+(i.nota?'\n   '+i.nota:'')).join('\n') +
+    (datos.negocio.whats?'\n\nPedidos al '+datos.negocio.whats:'');
+  try{ await navigator.clipboard.writeText(txt); aviso('Lista copiada'); }
+  catch(e){ prompt('Copia el texto:', txt); }
+};
+
+$('#exportar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}));
+  a.download = 'catalogo-streaming.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('#importar-btn').onclick = () => $('#importar').click();
+$('#importar').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{ const d = JSON.parse(r.result); if(!d.items) throw 0; datos = d; guardar(); aviso('Respaldo restaurado'); }
+    catch(err){ aviso('Ese archivo no es un respaldo válido'); }
+  };
+  r.readAsText(f);
+};
+
+/* ---------- Pestañas ---------- */
+const vistas = {'tab-catalogo':'vista-catalogo','tab-panel':'vista-panel','tab-ajustes':'vista-ajustes'};
+Object.keys(vistas).forEach(t => {
+  document.getElementById(t).onclick = () => {
+    Object.entries(vistas).forEach(([tab,vista])=>{
+      const on = tab===t;
+      document.getElementById(tab).setAttribute('aria-selected', on);
+      document.getElementById(vista).classList.toggle('oculto', !on);
+    });
+  };
+});
+
+iniciar();
+</script>
+</body>
+</html>
